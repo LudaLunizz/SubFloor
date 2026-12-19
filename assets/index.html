@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SubFloor</title>
+<style>
+  :root { --bg:#111417; --card:#1b2026; --line:#2c333b; --fg:#e8ecef; --dim:#8b97a3; --ok:#3fae6a; --amb:#e8a33d; --bad:#e0533d; --acc:#4ea1e8; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.4 system-ui, sans-serif; }
+  nav { display:flex; position:sticky; top:0; background:var(--bg); border-bottom:1px solid var(--line); z-index:1; }
+  nav button { flex:1; padding:14px 4px; background:none; border:0; color:var(--dim); font-size:15px; border-bottom:3px solid transparent; }
+  nav button.on { color:var(--fg); border-bottom-color:var(--acc); }
+  section { display:none; padding:14px; }
+  section.on { display:block; }
+  .card { background:var(--card); border-radius:10px; padding:12px; margin-bottom:12px; }
+  h2 { font-size:17px; margin:0 0 8px; }
+  label { display:flex; justify-content:space-between; align-items:center; margin:8px 0; }
+  input { width:90px; padding:8px; background:var(--bg); color:var(--fg); border:1px solid var(--line); border-radius:6px; font-size:16px; text-align:right; }
+  .btn { padding:12px 16px; border:0; border-radius:8px; background:var(--acc); color:#06121d; font-size:16px; font-weight:600; margin:4px 6px 4px 0; }
+  .btn.alt { background:var(--line); color:var(--fg); }
+  .btn:disabled { opacity:.4; }
+  .dim { color:var(--dim); font-size:14px; }
+  .badge { display:inline-block; padding:6px 10px; border-radius:6px; font-weight:600; background:var(--line); }
+  .badge.ok { background:var(--ok); color:#06120b; } .badge.no { background:var(--bad); color:#fff; }
+  canvas { width:100%; display:block; touch-action:manipulation; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  td { padding:3px 0; } td:last-child { text-align:right; }
+  input[type=text], select { width:60%; text-align:left; padding:8px; background:var(--bg); color:var(--fg); border:1px solid var(--line); border-radius:6px; font-size:16px; }
+  .legend i, .key i, .sw { display:inline-block; width:14px; height:14px; border-radius:3px; vertical-align:-2px; margin:0 4px 0 10px; }
+  .sw { margin-left:0; }
+  h3 { font-size:17px; margin:0 0 4px; }
+  .two { display:grid; grid-template-columns:1fr; gap:10px; }
+  @media (min-width:700px) { .two { grid-template-columns:1fr 1fr; } }
+  .ct { color:var(--dim); font-size:13px; margin:4px 0; }
+  .say { font-weight:600; }
+  .key { color:var(--dim); font-size:13px; }
+  th { text-align:left; color:var(--dim); font-weight:normal; }
+  #detail td:last-child { text-align:left; }
+  #photos img { width:31%; margin:0 2% 6px 0; border-radius:6px; }
+  .big { font-size:28px; font-weight:700; }
+  .badge.go { background:var(--acc); color:#06121d; }
+  .guide { display:flex; align-items:center; gap:14px; margin:6px 0 10px; }
+  .row { display:flex; gap:8px; } .row .btn { flex:1; margin:4px 0; }
+  .btn.start { font-size:20px; padding:18px 16px; }
+</style>
+</head>
+<body>
+<nav>
+  <button data-s="setup">Setup</button><button data-s="cal">Calibrate</button>
+  <button data-s="measure">Measure</button><button data-s="map">Map</button>
+</nav>
+
+<section id="setup">
+  <div class="card">
+    <h2>Area</h2>
+    <label>Name <input id="aname" type="text" maxlength="40"></label>
+    <label>Open <select id="asel"></select></label>
+    <button class="btn alt" id="anew">New area</button><button class="btn alt" id="adel">Delete area</button>
+    <p class="dim">One area per room or spot (kitchen, hallway…). Each has its own reference taps, grid, report and folder on the phone (recordings, photos, PDF and ZIP together).</p>
+    <div id="photos"></div>
+    <button class="btn alt" id="aphoto">Add photos</button>
+    <p class="dim">Photograph the area with the grid marks visible (A1 = top-left), so the map can be matched to the floor. Tap a photo to take it out.</p>
+  </div>
+  <div class="card">
+    <h2>Grid</h2>
+    <label>Rows <input id="rows" type="number" min="1" max="40"></label>
+    <label>Columns <input id="cols" type="number" min="1" max="40"></label>
+    <label>Spacing (mm) <input id="spacing" type="number" min="50" max="2000" step="10"></label>
+    <p class="dim">Cell A1 is the top-left corner of the area. Mark the grid on the floor with tape or chalk, one point per tile works well. Each tile gets 9 taps: the middle, the four corners and the middle of the four edges.</p>
+  </div>
+  <div class="card">
+    <h2>Phone</h2>
+    <table id="dev"></table>
+  </div>
+  <div class="card">
+    <h2>How to tap</h2>
+    <p class="dim">Use the same tool every time (steel ball on a handle, 8–10 mm, or a small hammer). Hold the phone 10–20 cm from the tap point, bottom mic toward it, same angle every tap. Press Start for every tap, wait for "tap now", then tap: the phone listens for that one tap and stops. The room only has to be quiet for those few seconds. Tap firmly but the same each time. A wrong tap: press Undo tap.</p>
+    <p class="dim">This is a screening aid for tiles and screed. It can show where a tile sounds different from your solid reference. It cannot measure how deep or big a void is, and no depth limit has been proven (old tests suggest only the first few cm). Confirm with a second method before you lift or drill anything.</p>
+  </div>
+</section>
+
+<section id="cal">
+  <div class="card">
+    <h2>Solid reference</h2>
+    <p class="dim">Tap tiles you know (or trust) are well bonded, 9 taps per tile (the guide shows where). One tile is the minimum; two or three tiles in different spots make a better reference.</p>
+    <div id="calPos"></div>
+    <div><span class="big" id="calN">0</span> good taps <span class="dim" id="calRej"></span></div>
+    <p><span class="badge" id="calBadge">press Start</span> <span class="dim" id="calNoise"></span></p>
+    <div class="row"><button class="btn start" id="calGo">Start</button><button class="btn alt start" id="calUndo">Undo tap</button></div>
+    <button class="btn" id="lock">Lock reference</button><button class="btn alt" id="calReset">Start over</button>
+    <p class="dim" id="calLocked"></p>
+    <table id="calStats"></table>
+  </div>
+  <div class="card"><h2>Last tap</h2><canvas id="calSpec" height="160"></canvas></div>
+</section>
+
+<section id="measure">
+  <div class="card" id="needRef"><p>Lock a solid reference on Calibrate first.</p></div>
+  <div id="measureBody">
+    <div class="card">
+      <div class="dim" id="mArea"></div><div><span class="big" id="mCell">A1</span> <span id="mCount"></span></div>
+      <div id="mPos"></div>
+      <p><span class="badge" id="mBadge">press Start</span> <span class="dim" id="mNoise"></span></p>
+      <div class="row"><button class="btn start" id="mGo">Start</button><button class="btn alt start" id="mUndo">Undo tap</button></div>
+      <button class="btn alt" id="redo">Redo cell</button><button class="btn alt" id="next">Next cell</button>
+    </div>
+    <div class="card"><canvas id="mGrid"></canvas><p class="dim">Tap a cell to measure it. Number = good taps so far.</p></div>
+    <div class="card"><h2>Last tap</h2><canvas id="mSpec" height="160"></canvas></div>
+  </div>
+</section>
+
+<section id="map">
+  <div class="card">
+    <h2 id="mapTitle"></h2>
+    <div id="mapGrid"></div>
+    <p class="legend dim"><i style="background:var(--ok)"></i>solid<i style="background:var(--amb)"></i>possible<i style="background:var(--bad)"></i>likely hollow<i style="background:#555"></i>hold (unsure)</p>
+  </div>
+  <div class="card" id="detail"></div>
+  <div class="card">
+    <h2>Evidence</h2>
+    <button class="btn" id="pdf">PDF report</button><button class="btn" id="zip">Save everything (ZIP)</button>
+    <p class="dim" id="saved"></p>
+    <p class="dim">The report covers this area: photos, map, a graph of every tap, and for each marked point its waveform, decay and spectrum next to the reference. The PDF and the ZIP are saved in the area's own folder on the phone, next to its recordings (WAV) and photos. The ZIP holds the same report plus every recording, the photos, a CSV of the results and SHA-256 fingerprints of all files.</p>
+    <p class="dim">"Likely" means the point sounds lower and rings longer than your reference, the way debonded tiles do. No study has measured how often a phone gets this right on installed tile: the report says what was measured, and lifting one marked tile (or a tiler's check) confirms the cause. Decoupling membranes, joist bays and raised floors can also sound hollow. Hold means the taps disagreed: tap the point again more evenly.</p>
+  </div>
+</section>
+
+<script src="app.js"></script>
+</body>
+</html>

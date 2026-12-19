@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- tile grid with one hollow (red) tile and sound arcs; 108dp adaptive-icon foreground, art inside the 66dp safe zone -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#3C4650" android:pathData="M28,50h16v16h-16zM46,50h16v16h-16zM64,50h16v16h-16zM28,68h16v16h-16zM64,68h16v16h-16z" />
+    <path android:fillColor="#E0533D" android:pathData="M46,68h16v16h-16z" />
+    <path android:strokeColor="#F2C14E" android:strokeWidth="3" android:strokeLineCap="round"
+        android:pathData="M46,40A10,10 0 0 1 62,40M41,33A17,17 0 0 1 67,33" />
+</vector>
