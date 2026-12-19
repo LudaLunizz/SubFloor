@@ -10,14 +10,14 @@ Everything runs on the phone: no network permission, no server. Exports leave th
 ## Build and install
 ```
 ./build.sh                                   # runs the DSP tests, then builds dist/SubFloor-<ver>.apk + SHA256SUMS
-adb install -r dist/SubFloor-0.3.3.apk       # phone on USB, USB debugging on
+adb install -r dist/SubFloor-0.3.4.apk       # phone on USB, USB debugging on
 ```
 Bare SDK tools, no Gradle. Release key: `~/.config/subfloor-release/`.
 
 ## Use
 1. **Setup**: one **area** per room or spot, i.e. one test attempt (name it; New area keeps the others). Add photos of the floor with the grid marks visible. Grid rows/columns/spacing. Check the mic source: `UNPROCESSED` = raw mic (best). `VOICE_RECOGNITION` = the phone filters it.
 2. **Calibrate**: press **Start**, wait for "tap now", tap once: the phone listens for that one tap and stops. Press Start again for the next. The guide shows where on the tile: **9 taps per tile**, a 3×3 pattern (middle, four corners, middle of the four edges), in a snake order so the hand never jumps. At least 9 good taps (one tile) on tiles you trust; two or three tiles are a better reference → Lock. **Undo tap** takes back the newest good tap (press again for the one before; the WAV stays on the phone).
-3. **Measure**: same Start / tap / Start. After the 9th good tap of a cell it moves on to the next cell by itself, and to the Map when every cell is done. Undo also steps back across cells. Tap a cell on the grid to jump to it; **Redo cell** throws away all its taps.
+3. **Measure**: same Start / tap / Start. After the 9th good tap of a cell it moves on to the next cell by itself, and to the Map when every cell is done. Undo also steps back across cells. Tap a cell on the grid to jump to it; **Redo cell** throws away all its taps (it asks first).
 4. **Map**: colours + score (0 = like the reference). Tap a cell: plain-language summary, its numbers next to the reference, spectrum, waveform and decay graphs, and ▶ buttons that play a typical reference tap and a typical tap of that cell.
 5. **Evidence** (Map screen), for the open area. Both files are written straight into the area's folder, no dialogs:
    - **PDF report**: summary, how the test works and its limits, photos, map, a scatter of every tap, a block with graphs per marked point (two per page), and the SHA-256 of every WAV used.
@@ -29,6 +29,8 @@ taps/ref/ , taps/A1/ , taps/B1/ …   one 32-bit float WAV per tap (synced to di
 photos/                              the photo originals
 report-<time>.pdf , evidence-<time>.zip
 ```
+Android deletes this folder when SubFloor is uninstalled (`adb install -r` keeps it). Copy the PDF and ZIP to a computer.
+
 The app opens on the Map once an area has results, so it never starts out listening (footsteps would become taps). It only listens between pressing Start and the next tap (or Stop, or leaving the app).
 
 ## How it decides
@@ -66,9 +68,9 @@ The weights and cut-offs are first guesses (`shortcut` comment in Score.java). T
 2. Someone else draws the void map and keeps it hidden. Scan, save the ZIP (results.csv inside), then compare per cell: hits, misses, false alarms on solid tiles, holds.
 3. Check doubtful cells with a second method (lift the tile, or knock with a hammer) before you trust any label.
 
-## Status (0.3.3, 19 Dec 2026)
+## Status (0.3.4, 19 Dec 2026)
 [Older releases](https://github.com/LudaLunizz/SubFloor/releases)
-- 0.3.3 = licensed under GPL-3.0; the PDF report line now says "SubFloor © 2026 LudaLunizz. Licensed under GPL-3.0."
+- 0.3.4 = review fixes: **Redo cell** asks before it throws away a cell's taps (#8); the Evidence card and this README warn that uninstalling deletes the area folders, so copy the PDF/ZIP off the phone (#9).
 - Tested on the emulator (Android 16): migration of the 0.2.0 Kitchen (graphs still read the moved WAVs, photo thumbnail), PDF written in-app (8 dark A4 pages), ZIP (`sha256sum -c` passes), Start → exactly one tap → disarm, Undo across cells, auto-advance after the 9th tap. NOT tested: the real mic path (the emulator has no audio): "wait…" → "tap now" and the stop after a real tap.
 - Not done: the rig test (brief §5.3). Write its numbers here: hits per cell, AUC, false alarms on solid tiles.
 - Left out (brief V2): ML classifier, sweep mode, chain drag, slab/joist/raised-floor modes. Camera inside the app (photos come from the gallery).
