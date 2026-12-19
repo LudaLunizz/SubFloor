@@ -80,3 +80,7 @@ The weights and cut-offs are first guesses (`shortcut` comment in Score.java). T
 
 ## PLA tapper (tapper/)
 `python3 tapper/make_tapper.py` writes `tapper/SubFloor-Tapper.stl`: a Ø20 × 150 mm rod with a R10 dome at both ends (the second is a spare tip), ~54 g. Print it lying on its 1.5 mm flat, no supports, 100 % infill (hollow infill adds its own ring to every tap), PLA/PLA+, 0.15–0.2 mm layers. Tap with a dome, let it bounce off. Use the same tapper for the reference and every tile; a steel ball still gives a sharper tap.
+
+## Contributors
+- LudaLunizz: maintainer.
+- Claude (Claude Code, Anthropic): co-developer. Every change is reviewed, tested and merged by the maintainer.
