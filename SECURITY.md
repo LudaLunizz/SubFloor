@@ -4,7 +4,7 @@
 
 Please report it **privately**, not in a public issue.
 
-Go to the **Security** tab of this repository, choose **Report a vulnerability**, and fill in the form. Only you and the maintainer can see the report.
+This repository is private, so GitHub's private reporting form is not available. Report it directly to the maintainer (@LudaLunizz on GitHub).
 
 Please include:
 
@@ -20,11 +20,16 @@ Only the latest release (or the latest `main`, while there is no release) gets s
 
 ## What is in scope
 
-TODO(secure-tree): the parts of SubFloor that touch files, the network, credentials or other programs.
+- The Android app (`src/`, `assets/`): it records the microphone only between **Start** and the next tap, and writes WAV files, photo copies, the PDF report and the ZIP into its own app folder (`Android/data/tech.subfloor/files/`).
+- The app has no network permission. A way for it to send data off the phone, or to read or write outside its own folder, is in scope.
+- The JavaScript bridge between the WebView and Java (`Main.java`): a way for page content to reach files or functions it should not.
+- `build.sh` and `tapper/make_tapper.py`, if they could run code from outside the repository.
 
 ## What is not a vulnerability by itself
 
-TODO(secure-tree): known limits that are how it works.
+- Anyone who can open the phone (or plug it into a PC with USB debugging on) can read the recordings and reports in the app folder: they are not encrypted.
+- Wrong or misleading results (a hollow tile marked solid, or the reverse). SubFloor is a screening aid; that is a bug, not a security problem.
+- The SHA-256 list in the report shows whether files changed after the report was made; it does not prove who made them or when.
 
 ## Disclosure
 

@@ -1,18 +1,27 @@
 # Contributing
 
-Issues and pull requests are welcome. This file is the setup and the exact
+SubFloor is private and all rights are reserved (see [LICENSE](LICENSE)); contributions are by invitation only. This file is the setup and the exact
 commands; the [README](README.md) says what SubFloor does.
 
 ## Setup
 
-TODO(secure-tree): table of the main paths and what they are, plus what is needed to build.
+| Path | What it is |
+|---|---|
+| `src/tech/subfloor/` | Java: `Dsp` (tap features), `Score` (comparison with the reference), `Recorder` (mic), `Main` (WebView + bridge) |
+| `src/android/print/PdfOut.java` | writes the PDF report without the print dialog |
+| `assets/` | the app UI (`index.html`, `app.js`) and the report |
+| `test/` | `DspTest` (run by `build.sh`), `MakeWavs` / `MakeScene` (synthetic taps) |
+| `tapper/` | the 3D-printable tapper (`make_tapper.py` → STL) |
+| `docs/BRIEF.md` | research and design notes |
+
+To build you need the Android SDK (build-tools 36.1.0, platform android-36) under `~/Android/sdk` and a JDK under `~/Android/jdk`. No Gradle. `build.sh` makes a release key under `~/.config/subfloor-release/` on its first run.
 
 ## Before you open a pull request
 
-These are what CI runs (`.github/workflows/`):
+There is no CI yet. Run this; it runs the DSP tests first and stops if they fail:
 
 ```sh
-TODO(secure-tree): the exact CI commands
+./build.sh
 ```
 
 ## Conventions
