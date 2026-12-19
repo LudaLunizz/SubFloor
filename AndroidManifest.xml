@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="tech.subfloor" android:versionCode="7" android:versionName="0.3.2">
+    package="tech.subfloor" android:versionCode="8" android:versionName="0.3.3">
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="36" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <application android:label="SubFloor" android:icon="@mipmap/ic_launcher"

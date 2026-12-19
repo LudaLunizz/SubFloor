@@ -38,7 +38,7 @@ def check(tris):  # closed mesh: every edge used once each way; volume > 0
 
 def write(tris, path):
     with open(path, 'wb') as f:
-        f.write(b'SubFloor tapper (c) 2026 LudaLunizz. All rights reserved.'.ljust(80, b' '))
+        f.write(b'SubFloor tapper (c) 2026 LudaLunizz. GPL-3.0-only.'.ljust(80, b' '))
         f.write(struct.pack('<I', len(tris)))
         for a, b, c in tris:
             u, w = [b[i] - a[i] for i in range(3)], [c[i] - a[i] for i in range(3)]
