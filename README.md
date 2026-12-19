@@ -1,6 +1,6 @@
 # SubFloor
 
-Copyright (c) 2026 LudaLunizz. All rights reserved. Proprietary and unpublished: no license is granted (see LICENSE).
+Copyright (C) 2026 LudaLunizz. Licensed under the GNU General Public License v3.0 only (GPL-3.0-only, see LICENSE). It comes with no warranty: SubFloor is a screening aid and its results can be wrong.
 
 Android app that finds hollow tiles and screed by tap sounding. You tap a grid with a steel ball. The phone records each tap and compares it with a solid reference you tap first. It then marks each cell solid, possible, likely hollow, or hold (the taps disagree, so it won't guess).
 It is a screening aid only. It cannot measure how deep or how big a void is. Research and the reasoning behind it: `docs/BRIEF.md` (see also "What the research says").
@@ -10,7 +10,7 @@ Everything runs on the phone: no network permission, no server. Exports leave th
 ## Build and install
 ```
 ./build.sh                                   # runs the DSP tests, then builds dist/SubFloor-<ver>.apk + SHA256SUMS
-adb install -r dist/SubFloor-0.3.2.apk       # phone on USB, USB debugging on
+adb install -r dist/SubFloor-0.3.3.apk       # phone on USB, USB debugging on
 ```
 Bare SDK tools, no Gradle. Release key: `~/.config/subfloor-release/`.
 
@@ -66,7 +66,8 @@ The weights and cut-offs are first guesses (`shortcut` comment in Score.java). T
 2. Someone else draws the void map and keeps it hidden. Scan, save the ZIP (results.csv inside), then compare per cell: hits, misses, false alarms on solid tiles, holds.
 3. Check doubtful cells with a second method (lift the tile, or knock with a hammer) before you trust any label.
 
-## Status (0.3.1, 19 Dec 2026)
+## Status (0.3.3, 19 Dec 2026)
+- 0.3.3 = licensed under GPL-3.0; the PDF report line now says "SubFloor © 2026 LudaLunizz. Licensed under GPL-3.0."
 - 0.3.2 = the PDF report says "SubFloor © 2026 LudaLunizz. All rights reserved." under its title.
 - 0.3.0 = field version, from the first field use: **per-tap Start** (the mic is open only for one tap, so the room has to be quiet for seconds, not minutes), **Undo tap**, **9 taps per tile** (3×3 guide, replaces the "taps per cell" setting of 10), and **one folder per area** with taps, photos, PDF and ZIP together. The PDF is now written by the app itself (`src/android/print/PdfOut.java`, in that package because the print callbacks have package-private constructors) instead of the print dialog; the ZIP no longer goes through a file picker. The report and ZIP are per area (0.2.0 combined all areas). 0.2.0 data migrates by itself (files moved to `<id>/taps`, `<id>/photos`).
 - 0.3.1 = review fixes: only one PDF/ZIP save at a time (two in one minute shared a file name), a failed PDF no longer leaves a broken file under the real name, a tap that arrives after Stop / another cell is kept on disk but not counted, "microphone not available" instead of a stuck "wait…", the photo folder survives Android killing the app behind the picker, a new install gets a dated folder.

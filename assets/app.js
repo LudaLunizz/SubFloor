@@ -380,7 +380,7 @@ function report(p) {
   const all = areas.flatMap(p => [...p.ref, ...Object.values(p.cells).flat()]).map(t => stampOf(t.wav)).filter(Boolean);
   let h = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SubFloor report</title><style>${CSS}</style></head><body>`;
   h += `<h1>Tap test of the floor tiles</h1><p class="dim">Recorded ${when(all)}, report made ${when([Date.now()])} (phone's local time). `
-    + `SubFloor ${esc(d.version)} on a ${esc(d.model)}, Android ${esc(d.android)}. Microphone: ${d.source === 'UNPROCESSED' ? 'raw (UNPROCESSED)' : 'filtered by the phone (VOICE_RECOGNITION)'}, ${d.rate} Hz. SubFloor &copy; 2026 LudaLunizz. All rights reserved.</p>`;
+    + `SubFloor ${esc(d.version)} on a ${esc(d.model)}, Android ${esc(d.android)}. Microphone: ${d.source === 'UNPROCESSED' ? 'raw (UNPROCESSED)' : 'filtered by the phone (VOICE_RECOGNITION)'}, ${d.rate} Hz. SubFloor &copy; 2026 LudaLunizz. Licensed under GPL-3.0.</p>`;
   h += '<table><tr><th>Area</th><th>Points measured</th><th>Likely hollow</th><th>Possibly hollow</th><th>Unsure</th><th>Solid</th></tr>';
   for (const p of areas) {
     const ls = measured(p).map(k => scoreOf(p, p.cells[k]).label), n = l => ls.filter(x => x === l).length;

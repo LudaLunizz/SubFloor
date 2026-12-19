@@ -1,6 +1,6 @@
 # Contributing
 
-SubFloor is private and all rights are reserved (see [LICENSE](LICENSE)); contributions are by invitation only. This file is the setup and the exact
+SubFloor is licensed under GPL-3.0-only (see [LICENSE](LICENSE)); by sending a contribution you agree to license it the same way. The repository is private for now, so contributions are by invitation only. This file is the setup and the exact
 commands; the [README](README.md) says what SubFloor does.
 
 ## Setup
