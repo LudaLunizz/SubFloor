@@ -493,7 +493,11 @@ $('calGo').onclick = $('mGo').onclick = toggle;
 $('calUndo').onclick = $('mUndo').onclick = undo;
 $('lock').onclick = () => { P.refLocked = true; store(); idle(); };
 $('calReset').onclick = () => { if (confirm('Throw away the reference taps?')) { P.ref = []; P.refLocked = false; delete P.rej.ref; store(); idle(); } };
-$('redo').onclick = () => { const k = key(P.cur[0], P.cur[1]); delete P.cells[k]; delete P.rej[k]; store(); idle(); };
+$('redo').onclick = () => {
+  const k = key(P.cur[0], P.cur[1]);
+  if ((P.cells[k] || []).length && !confirm(`Throw away all taps of ${name(P.cur[0], P.cur[1])}? Its recordings stay on the phone.`)) return;
+  delete P.cells[k]; delete P.rej[k]; store(); idle();
+};
 $('next').onclick = () => { nextCell(); store(); idle(); };
 $('mGrid').onclick = e => { const c = cellAt($('mGrid'), e); if (c) { P.cur = c; store(); idle(); } };
 $('mapGrid').onclick = e => { const k = e.target.dataset && e.target.dataset.k; if (k) { sel = rc(k); render(); } };
