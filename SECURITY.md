@@ -4,7 +4,7 @@
 
 Please report it **privately**, not in a public issue.
 
-This repository is private, so GitHub's private reporting form is not available. Report it directly to the maintainer (@LudaLunizz on GitHub).
+Go to the **Security** tab of this repository, choose **Report a vulnerability**, and fill in the form. Only you and the maintainer can see the report.
 
 Please include:
 
