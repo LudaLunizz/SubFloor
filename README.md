@@ -54,7 +54,7 @@ The weights and cut-offs are first guesses (`shortcut` comment in Score.java). T
 - `test/MakeWavs.java` makes 32 synthetic taps to check the UI on the emulator:
   `adb shell am start -n tech.subfloor/.Main --es feed <folder> [--ez once true]`
   This plays the WAVs from `files/<folder>` into Calibrate/Measure once it is armed. Without `once` it keeps listening after a tap; with `once` it stops after every tap like a real one, so each tap needs its own press of Start (`adb shell input tap`). Let the app create the folder first, then `adb push`.
-- `test/MakeScene.java <out>` makes the 0.2.0 test scene (3×3, 5 taps per cell: two hollow cells, one half-way, one mixed, one clipped tap). Feed `ref/` on Calibrate (then Lock) and `cells/` on Measure. Its PDF and ZIP are in `../subfloor-samples/` (synthetic, not a real floor).
+- `test/MakeScene.java <out>` makes the test scene (3×3, 9 taps per cell: two hollow cells, one half-way, one mixed, one clipped tap). Feed `ref/` on Calibrate (then Lock) and `cells/` on Measure. Its PDF and ZIP are in `../subfloor-samples/` (synthetic, not a real floor).
 
 ## What the research says (18 Dec 2026)
 - Tap sound separates debonded from bonded tile in the lab, but only with dedicated microphones. Nobody has tested a phone on installed tile, so the first real numbers will come from the rig.

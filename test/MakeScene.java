@@ -1,5 +1,5 @@
 import java.io.FileOutputStream; import java.nio.*; import java.util.Random;
-/** Emulator scene for a 3x3 grid, 5 taps per cell: <out>/ref = 12 solid taps; <out>/cells in measure order A1..C3:
+/** Emulator scene for a 3x3 grid, 9 taps per cell (one tile): <out>/ref = 12 solid taps; <out>/cells in measure order A1..C3:
  *  solid, solid, hollow (one clipped tap first), solid, hollow, half-way, solid, mixed (hold), solid.
  *  Run: java test/MakeScene.java <out dir>, then feed ref on Calibrate and cells on Measure (README, Tests). */
 public class MakeScene {
@@ -24,8 +24,8 @@ public class MakeScene {
     k = 0;
     String[] plan = {"S", "S", "H", "S", "H", "P", "S", "M", "S"};
     for (String c : plan) {
-      if (c.equals("H") && k == 10) tap("cells", 700, 0.03, 0.4, true); // C1: one clipped tap first
-      for (int i = 0; i < 5; i++) switch (c.equals("M") ? (i % 2 == 0 ? "H" : "S") : c) {
+      if (c.equals("H") && k == 18) tap("cells", 700, 0.03, 0.4, true); // C1: one clipped tap first
+      for (int i = 0; i < 9; i++) switch (c.equals("M") ? (i % 2 == 0 ? "H" : "S") : c) {
         case "S": tap("cells", 2600 + 80 * (i % 5), 0.0035, 0.3, false); break;
         case "H": tap("cells", 650 + 40 * i, 0.028, 0.4, false); break;
         default: tap("cells", 1500, 0.010, 0.35, false); }
