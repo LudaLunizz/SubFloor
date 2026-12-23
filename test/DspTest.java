@@ -124,6 +124,17 @@ public class DspTest {
         check(few.label.equals("hold") && few.med[1] > 600 && few.score > Score.LIKELY, "3 taps -> hold, medians + score still shown");
         Score.Result noRef = Score.cell(null, taps(10, 700, 0.03));
         check(noRef.label.equals("hold") && Double.isNaN(noRef.score) && noRef.med[1] > 600, "no reference -> hold, medians shown");
+
+        // wall: stones differ more than tiles, so the reference mixes two kinds of solid stone; both must stay solid, a hollow spot likely
+        double[][] stones = new double[18][], sa = taps(9, 2400, 0.003), sb = taps(9, 3300, 0.0045);
+        System.arraycopy(sa, 0, stones, 0, 9); System.arraycopy(sb, 0, stones, 9, 9);
+        Score.Ref wall = Score.ref(stones);
+        for (double[] k : new double[][]{{2400, 0.003}, {3300, 0.0045}}) {
+            Score.Result st = Score.cell(wall, taps(9, k[0], k[1]));
+            check(st.label.equals("solid"), String.format("wall: solid stone %.0f Hz -> %s (score %.1f)", k[0], st.label, st.score));
+        }
+        Score.Result hw = Score.cell(wall, taps(9, 700, 0.03));
+        check(hw.label.equals("likely"), String.format("wall: hollow spot -> %s (score %.1f)", hw.label, hw.score));
         System.out.println("all DSP tests passed");
     }
 }
