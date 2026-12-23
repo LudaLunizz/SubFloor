@@ -7,7 +7,7 @@ const LABEL = { solid: 'sounds solid', possible: 'possibly hollow', likely: 'lik
 const REF = '#4ea1e8';
 
 const N = 9; // taps per tile: the 3x3 positions of POS
-const fresh = name => ({ id: Date.now().toString(36), name, created: new Date().toISOString(), rows: 6, cols: 6, spacing: 300,
+const fresh = (name, surface = 'floor') => ({ id: Date.now().toString(36), name, surface, created: new Date().toISOString(), rows: 6, cols: 6, spacing: 300,
   ref: [], refLocked: false, cells: {}, rej: {}, photos: [], cur: [0, 0] });
 let A;
 try { A = JSON.parse(localStorage[KEY]); } catch (e) { A = null; }
@@ -51,6 +51,21 @@ const D = p => {
   return p.dir;
 };
 const measured = p => Object.keys(p.cells).filter(k => p.cells[k].length);
+const surf = p => p.surface || 'floor'; // areas from before 0.4.0 are floors
+// report wording per surface; the floor text is the one 0.3.x printed
+const WORDS = {
+  floor: { title: 'Tap test of the floor tiles', vs: 'the solid reference tiles', a1: 'A1 = top-left corner', refAs: 'tiles taken as solid',
+    intro: 'Tapping a tile and listening is the usual way to find tiles that are not fully stuck to the floor below. A tile with a void or loose mortar under it sounds hollow',
+    grid: 'A grid was marked on the floor. Each grid point (one tile)', ref: 'tiles taken to be well bonded',
+    like: 'the reference tiles, in the way tiles with a void underneath do', one: 'A hollow tile', many: 'Hollow tiles',
+    limits: 'Other layers under a tile, such as a soft underlay, can also sound hollow. Lifting one marked tile, or a check by a tiler, confirms the cause.' },
+  wall: { title: 'Tap test of the wall', vs: 'the solid reference', a1: 'A1 = top-left corner as you face the wall', refAs: 'parts of the wall taken as solid',
+    intro: 'Tapping a wall and listening is the usual way to find tiles, stones or plaster that are not fully stuck to the wall behind them. A spot with a void or loose mortar behind it sounds hollow',
+    grid: 'A grid was marked on the wall. Each grid point (one tile, stone or patch of plaster)', ref: 'parts of the same wall taken to be solid',
+    like: 'the reference, in the way a tile, stone or plaster with a void behind it does', one: 'A hollow spot', many: 'Hollow spots',
+    limits: 'No depth limit has been proven, and old tests suggest a tap only reaches the first few centimetres: a cavity deep inside a thick wall can sound solid. Plasterboard on adhesive dabs or battens, stud walls, flues, pipes and sockets can also sound hollow. Opening one marked spot, or a check by a builder, confirms the cause.' },
+};
+const words = p => WORDS[surf(p)];
 
 function show(s) {
   screen = s;
@@ -238,11 +253,11 @@ const fmt = { rLf: v => v.toFixed(3), fPeak: v => Math.round(v) + ' Hz', centroi
 const pct = (c, r) => (c >= r ? '+' : '−') + Math.abs(Math.round(100 * (c / r - 1))) + ' %';
 const DIFF = { rLf: (c, r) => (c >= r ? '+' : '−') + Math.abs(c - r).toFixed(2), fPeak: pct, centroid: pct, t20: (c, r) => (c / r).toFixed(1) + '×' };
 
-function says(nm, cm, rm) {
+function says(w, nm, cm, rm) {
   const ring = cm[3] / rm[3], pitch = cm[1] / rm[1];
   const rt = ring >= 1.15 ? `rings ${ring.toFixed(1)}× as long` : ring <= 0.87 ? `rings ${(1 / ring).toFixed(1)}× shorter` : 'rings about as long';
   const pt = pitch <= 0.9 ? `${Math.round(100 * (1 - pitch))} % lower` : pitch >= 1.1 ? `${Math.round(100 * (pitch - 1))} % higher` : 'about the same';
-  return `Compared with the solid reference tiles, ${nm} ${rt}, and its main pitch is ${pt}.`;
+  return `Compared with ${w.vs}, ${nm} ${rt}, and its main pitch is ${pt}.`;
 }
 
 /** One grid point: result, numbers next to the reference, and (full) waveform, decay and spectrum graphs from its recordings. */
@@ -253,7 +268,7 @@ function cellBlock(p, k, phone, full) {
     + `${s.agree != null ? ` · ${Math.round(100 * s.agree)} % of taps agree` : ''}${s.why ? ' · ' + esc(s.why) : ''}</p>`;
   if (!p.ref.length) return h;
   const rm = FEATS.map(f => med(p.ref.map(t => t[f]))), cm = s.med;
-  const nums = `<p class="say">${says(nm, cm, rm)}</p><table><tr><th></th><th>${nm}</th><th>reference</th><th></th></tr>`
+  const nums = `<p class="say">${says(words(p), nm, cm, rm)}</p><table><tr><th></th><th>${nm}</th><th>reference</th><th></th></tr>`
     + FEATS.map((f, i) => `<tr><td>${NAMES[f]}</td><td>${fmt[f](cm[i])}</td><td>${fmt[f](rm[i])}</td><td>${DIFF[f](cm[i], rm[i])}</td></tr>`).join('') + '</table>';
   if (!full) return h + nums;
   const ca = taps.map(t => an(t.wav)).filter(Boolean), ra = p.ref.map(t => an(t.wav)).filter(Boolean);
@@ -318,9 +333,9 @@ function areaHtml(p) {
   const ks = measured(p), sc = Object.fromEntries(ks.map(k => [k, scoreOf(p, p.cells[k])]));
   const n = l => ks.filter(k => sc[k].label === l).length;
   let h = `<section class="area"><h2>${esc(p.name)}</h2>`;
-  h += `<p>${ks.length} of ${p.rows * p.cols} grid points measured (${p.rows} rows × ${p.cols} columns, ${p.spacing} mm apart, A1 = top-left corner): `
+  h += `<p>${ks.length} of ${p.rows * p.cols} grid points measured (${p.rows} rows × ${p.cols} columns, ${p.spacing} mm apart, ${words(p).a1}): `
     + `<b>${n('likely')} likely hollow</b>, ${n('possible')} possibly hollow, ${n('hold')} unsure, ${n('solid')} solid. `
-    + `Reference: ${p.ref.length} taps on tiles taken as solid${p.rej.ref ? ` (${p.rej.ref} more rejected)` : ''}, ${when(p.ref.map(t => stampOf(t.wav)))}.</p>`;
+    + `Reference: ${p.ref.length} taps on ${words(p).refAs}${p.rej.ref ? ` (${p.rej.ref} more rejected)` : ''}, ${when(p.ref.map(t => stampOf(t.wav)))}.</p>`;
   const ph = p.photos.map(f => Phone.photo(f, 1400)).filter(Boolean);
   if (ph.length) h += `<div class="ct">Photos of the area (originals, with the date they were taken, in the ZIP under ${esc(D(p))}/photos/)</div><div class="photos">${ph.map(d => `<img src="${d}">`).join('')}</div>`;
   h += `<div class="two"><div><div class="ct">Map: colour = result, number = score</div>${mapSvg(p)}${LEGEND}</div>`
@@ -329,20 +344,20 @@ function areaHtml(p) {
   return h + ks.map(k => `<div class="cell">${cellBlock(p, k, false, sc[k].label !== 'solid')}</div>`).join('') + '</section>';
 }
 
-const METHOD = `<h2>How the test was done</h2>
-<p>Tapping a tile and listening is the usual way to find tiles that are not fully stuck to the floor below. A tile with a void or loose mortar under it sounds hollow: lower and longer, like a drum. This report records that test with a phone, so anyone can check it.</p>
-<ol><li>A grid was marked on the floor. Each grid point (one tile) was tapped 9 times with the same tool, the phone at the same distance: in the middle, at the four corners and at the middle of the four edges.</li>
-<li>First, tiles taken to be well bonded were tapped as the <b>reference</b>.</li>
+const method = w => `<h2>How the test was done</h2>
+<p>${w.intro}: lower and longer, like a drum. This report records that test with a phone, so anyone can check it.</p>
+<ol><li>${w.grid} was tapped 9 times with the same tool, the phone at the same distance: in the middle, at the four corners and at the middle of the four edges.</li>
+<li>First, ${w.ref} were tapped as the <b>reference</b>.</li>
 <li>Every tap was recorded (the WAV files come with this report) and measured: its main pitch, its share of low sound (80–800 Hz), the centre of its spectrum, and how long it takes to die away by 20 dB.</li>
 <li>Each grid point is compared with the reference. The <b>score</b> is how far it sits from the reference, in units of the reference's own tap-to-tap spread: 0 = like the reference, higher = lower and longer, the hollow direction. Score 2 or more = possibly hollow, 4 or more = likely hollow. When fewer than 70 % of a point's taps agree, it is marked unsure and gets no label.</li>
 <li>Taps that were clipped (too loud) or too weak against the room noise were rejected and not used. They are kept in the same folders, marked "rejected".</li></ol>
-<p><b>What this shows, and what it does not.</b> A marked point sounds measurably different from the reference tiles, in the way tiles with a void underneath do. The test cannot tell how big or deep a void is. Other layers under a tile, such as a soft underlay, can also sound hollow. Lifting one marked tile, or a check by a tiler, confirms the cause.</p>
+<p><b>What this shows, and what it does not.</b> A marked point sounds measurably different from ${w.like}. The test cannot tell how big or deep a void is. ${w.limits}</p>
 <h3>How to read the graphs</h3>
 <ul><li><b>Map</b>: one square per grid point, coloured by result, with its score.</li>
 <li><b>Every tap</b>: each dot is one tap. Blue dots are the reference.</li>
-<li><b>Waveform</b>: the sound of one typical tap, reference above, the grid point below. A hollow tile keeps vibrating longer.</li>
+<li><b>Waveform</b>: the sound of one typical tap, reference above, the grid point below. ${w.one} keeps vibrating longer.</li>
 <li><b>Decay</b>: how fast the sound dies away. A line that falls more slowly means a longer ring.</li>
-<li><b>Spectrum</b>: how loud each pitch is. Hollow tiles shift sound toward the low pitches (left).</li></ul>
+<li><b>Spectrum</b>: how loud each pitch is. ${w.many} shift sound toward the low pitches (left).</li></ul>
 <p>Every recording plays in any audio program. Each file's SHA-256 fingerprint is listed at the end (and in SHA256SUMS.txt in the ZIP), so anyone can check that the files were not changed after this report was made.</p>`;
 
 const CSS = `/* dark-pdf */
@@ -379,14 +394,14 @@ function report(p) {
   const d = info(), areas = [p];
   const all = areas.flatMap(p => [...p.ref, ...Object.values(p.cells).flat()]).map(t => stampOf(t.wav)).filter(Boolean);
   let h = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SubFloor report</title><style>${CSS}</style></head><body>`;
-  h += `<h1>Tap test of the floor tiles</h1><p class="dim">Recorded ${when(all)}, report made ${when([Date.now()])} (phone's local time). `
+  h += `<h1>${words(p).title}</h1><p class="dim">Recorded ${when(all)}, report made ${when([Date.now()])} (phone's local time). `
     + `SubFloor ${esc(d.version)} on a ${esc(d.model)}, Android ${esc(d.android)}. Microphone: ${d.source === 'UNPROCESSED' ? 'raw (UNPROCESSED)' : 'filtered by the phone (VOICE_RECOGNITION)'}, ${d.rate} Hz. SubFloor &copy; 2026 LudaLunizz. Licensed under GPL-3.0.</p>`;
   h += '<table><tr><th>Area</th><th>Points measured</th><th>Likely hollow</th><th>Possibly hollow</th><th>Unsure</th><th>Solid</th></tr>';
   for (const p of areas) {
     const ls = measured(p).map(k => scoreOf(p, p.cells[k]).label), n = l => ls.filter(x => x === l).length;
     h += `<tr><td>${esc(p.name)}</td><td>${ls.length}</td><td><b>${n('likely')}</b></td><td>${n('possible')}</td><td>${n('hold')}</td><td>${n('solid')}</td></tr>`;
   }
-  h += '</table>' + METHOD + areas.map(areaHtml).join('');
+  h += '</table>' + method(words(p)) + areas.map(areaHtml).join('');
   h += `<section class="area"><h2>Recordings and their fingerprints</h2><p class="dim">SHA-256 of every WAV file used above (32-bit float, mono). In the ZIP: &lt;area folder&gt;/taps/&lt;grid point&gt;/; the file name is the time of the tap (ms since 1970, UTC). Rejected taps (with "-rejected" in the name) and taps discarded with "Undo tap", "Redo cell" or "Start over" stay in the same folders; the results use only the files listed here. SHA256SUMS.txt lists every file in the ZIP.</p>`
     + '<table class="mono"><tr><th>Area</th><th>Point</th><th>Time</th><th>File</th><th>SHA-256</th></tr>';
   for (const p of areas)
@@ -425,6 +440,7 @@ function render() {
   if (screen === 'setup') {
     $('aname').value = P.name;
     $('asel').innerHTML = Object.values(A.areas).map(p => `<option value="${p.id}"${p === P ? ' selected' : ''}>${esc(p.name)}</option>`).join('');
+    document.querySelectorAll('#surf button').forEach(b => { b.classList.toggle('on', b.dataset.v === surf(P)); b.setAttribute('aria-pressed', b.dataset.v === surf(P)); });
     $('photos').innerHTML = P.photos.map((f, i) => `<img data-i="${i}" src="${thumb(f)}" alt="photo ${i + 1}">`).join('');
     for (const k of ['rows', 'cols', 'spacing']) $(k).value = P[k];
     const d = info();
@@ -477,7 +493,14 @@ for (const k of ['rows', 'cols', 'spacing']) $(k).onchange = e => {
 const openArea = id => { A.cur = id; P = A.areas[id]; sel = null; store(); render(); };
 $('aname').onchange = e => { P.name = e.target.value.trim().slice(0, 40) || P.name; store(); render(); };
 $('asel').onchange = e => openArea(e.target.value);
-$('anew').onclick = () => { const p = fresh('Area ' + (Object.keys(A.areas).length + 1)); A.areas[p.id] = p; openArea(p.id); };
+$('anew').onclick = () => { const p = fresh('Area ' + (Object.keys(A.areas).length + 1), surf(P)); A.areas[p.id] = p; openArea(p.id); };
+$('surf').onclick = e => {
+  const b = e.target.closest('button'), v = b && b.dataset.v;
+  if (!v || v === surf(P)) return;
+  // the reference must come from the same surface as the cells: changing a tapped area is only for fixing a wrong pick
+  if ((P.ref.length || measured(P).length) && !confirm(`"${P.name}" already has taps. Mark it as a ${v} anyway? Only if they were made on a ${v}. For a new ${v}, press New area first.`)) return;
+  P.surface = v; store(); render();
+};
 $('adel').onclick = () => {
   if (!confirm(`Delete area "${P.name}" and its results? Its recordings and photos stay on the phone.`)) return;
   delete A.areas[P.id];

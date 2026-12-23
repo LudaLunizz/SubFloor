@@ -43,6 +43,11 @@
   .guide { display:flex; align-items:center; gap:14px; margin:6px 0 10px; }
   .row { display:flex; gap:8px; } .row .btn { flex:1; margin:4px 0; }
   .btn.start { font-size:20px; padding:18px 16px; }
+  .surf { display:flex; gap:10px; margin:10px 0 4px; }
+  .surf button { flex:1; padding:8px 6px 10px; background:var(--bg); color:var(--fg); border:2px solid var(--line); border-radius:10px; font-size:16px; font-weight:600; }
+  .surf button.on { border-color:var(--acc); }
+  .surf svg { display:block; width:100%; height:auto; margin-bottom:6px; }
+  .surf small { display:block; color:var(--dim); font-size:13px; font-weight:normal; }
 </style>
 </head>
 <body>
@@ -56,18 +61,23 @@
     <h2>Area</h2>
     <label>Name <input id="aname" type="text" maxlength="40"></label>
     <label>Open <select id="asel"></select></label>
+    <div class="surf" id="surf">
+      <button data-v="floor"><svg viewBox="0 0 160 100" aria-hidden="true"><g stroke="#111417" stroke-width="2.5" stroke-linejoin="round"><polygon points="4,94 42,94 53.9,57.2 27.8,57.2" fill="#3c4650"/><polygon points="42,94 80,94 80,57.2 53.9,57.2" fill="#3c4650"/><polygon points="80,94 118,94 106.1,57.2 80,57.2" fill="#3c4650"/><polygon points="118,94 156,94 132.2,57.2 106.1,57.2" fill="#3c4650"/><polygon points="27.8,57.2 53.9,57.2 60.1,37.9 40.2,37.9" fill="#3c4650"/><polygon points="53.9,57.2 80,57.2 80,37.9 60.1,37.9" fill="#3c4650"/><polygon points="80,57.2 106.1,57.2 99.9,37.9 80,37.9" fill="#e0533d"/><polygon points="106.1,57.2 132.2,57.2 119.8,37.9 99.9,37.9" fill="#3c4650"/><polygon points="40.2,37.9 60.1,37.9 63.9,26 47.8,26" fill="#3c4650"/><polygon points="60.1,37.9 80,37.9 80,26 63.9,26" fill="#3c4650"/><polygon points="80,37.9 99.9,37.9 96.1,26 80,26" fill="#3c4650"/><polygon points="99.9,37.9 119.8,37.9 112.2,26 96.1,26" fill="#3c4650"/></g><g fill="none" stroke="#f2c14e" stroke-width="2.5" stroke-linecap="round"><path d="M87.5 38A9 9 0 0 0 82.6 43.9"/><path d="M85 32.6A15 15 0 0 0 76.8 42.3"/></g><g transform="translate(61.3 20.2) rotate(-49)"><rect x="-8" y="-14" width="16" height="28" rx="3" fill="#1b2026" stroke="#e8ecef" stroke-width="1.5"/><circle cy="10.5" r="1.3" fill="#e8ecef"/></g><line x1="94.3" y1="42.2" x2="125.3" y2="6.2" stroke="#8b97a3" stroke-width="3" stroke-linecap="round"/><circle cx="94.3" cy="42.2" r="4.5" fill="#c9d1d9"/></svg>Floor <small>tiles, screed</small></button>
+      <button data-v="wall"><svg viewBox="0 0 160 100" aria-hidden="true"><rect x="4" y="6" width="35" height="21" rx="3" fill="#3c4650"/><rect x="41" y="6" width="46" height="21" rx="3" fill="#46505b"/><rect x="89" y="6" width="34" height="21" rx="3" fill="#37404a"/><rect x="125" y="6" width="31" height="21" rx="3" fill="#3c4650"/><rect x="4" y="29" width="17" height="21" rx="3" fill="#46505b"/><rect x="23" y="29" width="38" height="21" rx="3" fill="#37404a"/><rect x="63" y="29" width="40" height="21" rx="3" fill="#e0533d"/><rect x="105" y="29" width="32" height="21" rx="3" fill="#46505b"/><rect x="139" y="29" width="17" height="21" rx="3" fill="#37404a"/><rect x="4" y="52" width="29" height="21" rx="3" fill="#3c4650"/><rect x="35" y="52" width="38" height="21" rx="3" fill="#46505b"/><rect x="75" y="52" width="40" height="21" rx="3" fill="#37404a"/><rect x="117" y="52" width="39" height="21" rx="3" fill="#3c4650"/><rect x="4" y="75" width="21" height="21" rx="3" fill="#46505b"/><rect x="27" y="75" width="30" height="21" rx="3" fill="#37404a"/><rect x="59" y="75" width="40" height="21" rx="3" fill="#3c4650"/><rect x="101" y="75" width="30" height="21" rx="3" fill="#46505b"/><rect x="133" y="75" width="23" height="21" rx="3" fill="#37404a"/><g fill="none" stroke="#f2c14e" stroke-width="2.5" stroke-linecap="round"><path d="M78.5 31.7A9 9 0 0 0 74.1 37.9"/><path d="M75.5 26.5A15 15 0 0 0 68.2 36.9"/></g><g transform="translate(51 19.5) rotate(-58)"><rect x="-8" y="-14" width="16" height="28" rx="3" fill="#1b2026" stroke="#e8ecef" stroke-width="1.5"/><circle cy="10.5" r="1.3" fill="#e8ecef"/></g><line x1="86" y1="40.5" x2="133" y2="65.5" stroke="#8b97a3" stroke-width="3" stroke-linecap="round"/><circle cx="86" cy="40.5" r="4.5" fill="#c9d1d9"/></svg>Wall <small>stone, tiles, plaster</small></button>
+    </div>
+    <p class="dim">Pick what this area is. Both work the same way: a solid reference first, then the grid.</p>
     <button class="btn alt" id="anew">New area</button><button class="btn alt" id="adel">Delete area</button>
-    <p class="dim">One area per room or spot (kitchen, hallway…). Each has its own reference taps, grid, report and folder on the phone (recordings, photos, PDF and ZIP together).</p>
+    <p class="dim">One area per floor or wall (kitchen floor, bathroom wall…). Each has its own reference taps, grid, report and folder on the phone (recordings, photos, PDF and ZIP together).</p>
     <div id="photos"></div>
     <button class="btn alt" id="aphoto">Add photos</button>
-    <p class="dim">Photograph the area with the grid marks visible (A1 = top-left), so the map can be matched to the floor. Tap a photo to take it out.</p>
+    <p class="dim">Photograph the area with the grid marks visible (A1 = top-left), so the map can be matched to the floor or wall. Tap a photo to take it out.</p>
   </div>
   <div class="card">
     <h2>Grid</h2>
     <label>Rows <input id="rows" type="number" min="1" max="40"></label>
     <label>Columns <input id="cols" type="number" min="1" max="40"></label>
     <label>Spacing (mm) <input id="spacing" type="number" min="50" max="2000" step="10"></label>
-    <p class="dim">Cell A1 is the top-left corner of the area. Mark the grid on the floor with tape or chalk, one point per tile works well. Each tile gets 9 taps: the middle, the four corners and the middle of the four edges.</p>
+    <p class="dim">Cell A1 is the top-left corner of the area (on a wall: as you face it). Mark the grid with tape or chalk, one point per tile or stone works well. Each cell gets 9 taps: the middle, the four corners and the middle of the four edges (on stone, keep them on the stone, off the mortar joints).</p>
   </div>
   <div class="card">
     <h2>Phone</h2>
@@ -76,14 +86,14 @@
   <div class="card">
     <h2>How to tap</h2>
     <p class="dim">Use the same tool every time (steel ball on a handle, 8–10 mm, or a small hammer). Hold the phone 10–20 cm from the tap point, bottom mic toward it, same angle every tap. Press Start for every tap, wait for "tap now", then tap: the phone listens for that one tap and stops. The room only has to be quiet for those few seconds. Tap firmly but the same each time. A wrong tap: press Undo tap.</p>
-    <p class="dim">This is a screening aid for tiles and screed. It can show where a tile sounds different from your solid reference. It cannot measure how deep or big a void is, and no depth limit has been proven (old tests suggest only the first few cm). Confirm with a second method before you lift or drill anything.</p>
+    <p class="dim">This is a screening aid for tiles and screed on floors, and for tiles, stone and plaster on walls. It can show where a spot sounds different from your solid reference. It cannot measure how deep or big a void is, and no depth limit has been proven (old tests suggest only the first few cm, so a cavity deep inside a thick stone wall can sound solid). Confirm with a second method before you lift, open or drill anything.</p>
   </div>
 </section>
 
 <section id="cal">
   <div class="card">
     <h2>Solid reference</h2>
-    <p class="dim">Tap tiles you know (or trust) are well bonded, 9 taps per tile (the guide shows where). One tile is the minimum; two or three tiles in different spots make a better reference.</p>
+    <p class="dim">Tap tiles or stones you know (or trust) are well bonded, on the same floor or wall you will test, 9 taps each (the guide shows where). One is the minimum; two or three in different spots make a better reference. On stone, pick stones like the ones you will test.</p>
     <div id="calPos"></div>
     <div><span class="big" id="calN">0</span> good taps <span class="dim" id="calRej"></span></div>
     <p><span class="badge" id="calBadge">press Start</span> <span class="dim" id="calNoise"></span></p>
@@ -122,7 +132,7 @@
     <button class="btn" id="pdf">PDF report</button><button class="btn" id="zip">Save everything (ZIP)</button>
     <p class="dim" id="saved"></p>
     <p class="dim">The report covers this area: photos, map, a graph of every tap, and for each marked point its waveform, decay and spectrum next to the reference. The PDF and the ZIP are saved in the area's own folder on the phone, next to its recordings (WAV) and photos. The ZIP holds the same report plus every recording, the photos, a CSV of the results and SHA-256 fingerprints of all files. Copy them to a computer: uninstalling SubFloor deletes this folder with everything in it.</p>
-    <p class="dim">"Likely" means the point sounds lower and rings longer than your reference, the way debonded tiles do. No study has measured how often a phone gets this right on installed tile: the report says what was measured, and lifting one marked tile (or a tiler's check) confirms the cause. Decoupling membranes, joist bays and raised floors can also sound hollow. Hold means the taps disagreed: tap the point again more evenly.</p>
+    <p class="dim">"Likely" means the point sounds lower and rings longer than your reference, the way debonded tiles, stones and plaster do. No study we found has measured how often a phone gets this right on installed tile or on walls: the report says what was measured, and opening one marked spot (or a tiler's or builder's check) confirms the cause. On floors, decoupling membranes, joist bays and raised floors can also sound hollow; on walls, plasterboard on dabs or battens, stud walls, flues, pipes and sockets. Hold means the taps disagreed: tap the point again more evenly.</p>
   </div>
 </section>
 
