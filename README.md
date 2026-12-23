@@ -9,6 +9,10 @@ It is a screening aid only. It cannot measure how deep or how big a void is. Res
 
 Everything runs on the phone: no network permission, no server. Exports leave the phone only when you save them.
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/LudaLunizz/SubFloor/main/docs/demo-dark.gif"><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/LudaLunizz/SubFloor/main/docs/demo-light.gif"><img src="https://raw.githubusercontent.com/LudaLunizz/SubFloor/main/docs/demo-dark.gif" width="360" alt="SubFloor on Android, synthetic test taps on a 3 by 3 wall: Setup with the Floor and Wall pictures, Calibrate with 18 reference taps, the map (C1 likely hollow, A2 possible, A3 hold, the rest solid) and the detail of C1 with its numbers next to the reference, spectrum, waveform and decay graphs"></picture>
+
+*Synthetic test taps on the emulator, not a real wall.*
+
 ## Build and install
 ```
 ./build.sh                                   # runs the DSP tests, then builds dist/SubFloor-<ver>.apk + SHA256SUMS
