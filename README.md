@@ -2,6 +2,8 @@
 
 Copyright (C) 2026 LudaLunizz. Licensed under the GNU General Public License v3.0 only (GPL-3.0-only, see LICENSE). It comes with no warranty: SubFloor is a screening aid and its results can be wrong.
 
+Contact: hello@ludalunizz.com.
+
 Android app that finds hollow tiles and screed by tap sounding. You tap a grid with a steel ball. The phone records each tap and compares it with a solid reference you tap first. It then marks each cell solid, possible, likely hollow, or hold (the taps disagree, so it won't guess).
 It is a screening aid only. It cannot measure how deep or how big a void is. Research and the reasoning behind it: `docs/BRIEF.md` (see also "What the research says").
 
