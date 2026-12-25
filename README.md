@@ -13,7 +13,14 @@ Everything runs on the phone: no network permission, no server. Exports leave th
 
 *Synthetic test taps on the emulator, not a real wall.*
 
-## Build and install
+## Install
+1. On your Android phone (8.0 or newer), download `SubFloor-0.4.0.apk` from the [latest release](https://github.com/LudaLunizz/SubFloor/releases/latest).
+2. Open it. Android asks once to allow installs from your browser or Files app: allow it, then tap Install.
+3. Optional check: the file's SHA-256 should match `SHA256SUMS` on the same release page.
+
+SubFloor is not on the Play Store. Uninstalling it deletes its saved areas and evidence, so save your exports first.
+
+## Build from source
 ```
 ./build.sh                                   # runs the DSP tests, then builds dist/SubFloor-<ver>.apk + SHA256SUMS
 adb install -r dist/SubFloor-0.4.0.apk       # phone on USB, USB debugging on
